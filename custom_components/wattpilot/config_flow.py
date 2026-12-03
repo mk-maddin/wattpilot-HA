@@ -40,7 +40,6 @@ class ConfigFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     """Custom config flow."""
     
     VERSION = 1
-    CONNECTION_CLASS = config_entries.CONN_CLASS_LOCAL_PUSH
     data: Optional[Dict[str, Any]]
     loaded_platforms = []
     
