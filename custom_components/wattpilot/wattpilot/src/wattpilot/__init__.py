@@ -27,7 +27,7 @@ CONST_CARD_NAME_PROPERTIES = tuple(f'c{index}n' for index in range(10))
 CONST_CARD_FIELDS = {'n': 'name', 'e': 'energy', 'i': 'cardId'}
 CONST_SECRET_PROPERTIES = ('cak', 'ocppck', 'ocppcc', 'ocppsc') + CONST_CARD_NAME_PROPERTIES
 CONST_SECRET_PATTERN = re.compile(r'("(?:' + '|'.join(CONST_SECRET_PROPERTIES) + r')"\s*:\s*)"(?:[^"\\]|\\.)*"')
-__version__ = '0.2.2i'
+__version__ = '0.2.2j'
 
 def _mask_secrets(message):
     """Return the message with the values of secret properties replaced by ***."""
@@ -721,7 +721,8 @@ class Wattpilot(object):
             _LOGGER.error("Authentication failed: %s", message.get("message"))
 
     def __on_DeltaStatus(self,message):
-        self._allPropsInitialized=True # Assume all properties have been initialized when first delta status is received
+        if self.__allPropsInitializedFallback:
+            self._allPropsInitialized=True # Assume all properties have been initialized when first delta status is received
         props = message["status"]
         for key in props:
             self.__update_property(key,props[key])
@@ -813,6 +814,7 @@ class Wattpilot(object):
         self._connected = False
         self._allProps={}
         self._allPropsInitialized=False
+        self.__allPropsInitializedFallback=False
         self._voltage1=None
         self._voltage2=None
         self._voltage3=None
