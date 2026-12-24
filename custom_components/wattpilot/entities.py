@@ -23,6 +23,7 @@ from homeassistant.const import (
 
 from .const import (
     ATTR_ONLY_WRITE_INTERVAL,
+    CONF_ATTR_WRITE_INTERVAL,
     CONF_CONNECTION,
     DEFAULT_NAME,
     DOMAIN,
@@ -43,6 +44,7 @@ class ChargerPlatformEntity(Entity):
     # ~1/s while charging) and would create a new state_attributes row each time.
     _unrecorded_attributes = frozenset({MATCH_ALL})
     _last_write = None
+    _attr_write_interval = ATTR_ONLY_WRITE_INTERVAL
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, entity_cfg, charger) -> None:
         """Initialize the object."""
@@ -59,6 +61,7 @@ class ChargerPlatformEntity(Entity):
  
             self._entry = entry
             self.hass = hass 
+            self._attr_write_interval = self._get_attr_write_interval()
  
             self._init_failed=True
             self._fw_supported = self._check_firmware_supported()
@@ -105,6 +108,18 @@ class ChargerPlatformEntity(Entity):
         except Exception as e:            
             _LOGGER.error("%s - %s: __init__ failed: %s (%s.%s)", self._charger_id, self._identifier, str(e), e.__class__.__module__, type(e).__name__)
             return None
+
+
+    def _get_attr_write_interval(self):
+        """Return the configured minimum seconds between attribute-only state writes"""
+        entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id, None)
+        config_params = entry_data.get(CONF_PARAMS, None) if entry_data else None
+        if not config_params: return ATTR_ONLY_WRITE_INTERVAL
+        try:
+            return int(config_params.get(CONF_ATTR_WRITE_INTERVAL, ATTR_ONLY_WRITE_INTERVAL))
+        except (TypeError, ValueError):
+            _LOGGER.warning("%s - %s: _get_attr_write_interval: invalid interval %s - use default %s", self._charger_id, self._identifier, config_params.get(CONF_ATTR_WRITE_INTERVAL), ATTR_ONLY_WRITE_INTERVAL)
+            return ATTR_ONLY_WRITE_INTERVAL
 
 
     def _init_platform_specific(self): 
@@ -374,7 +389,7 @@ class ChargerPlatformEntity(Entity):
         """Set the new state and write it, throttling writes where only attributes changed"""
         now = time.monotonic()
         if (state == getattr(self, self._state_attr, None) and self._last_write is not None
-                and now - self._last_write < ATTR_ONLY_WRITE_INTERVAL):
+                and now - self._last_write < self._attr_write_interval):
             return None
         setattr(self, self._state_attr, state)
         self._last_write = now

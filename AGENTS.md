@@ -220,6 +220,9 @@ Follow Home Assistant conventions and current Python best practices:
 - Write every `_LOGGER` call on a single line. Do not split `_LOGGER` calls across multiple lines.
 - Write entity state through `ChargerPlatformEntity._write_state()`, not `async_write_ha_state()` directly, in push and poll paths.
   - The charger pushes some properties about once per second even when the state is unchanged (e.g. `nrg` per-phase voltages while idle at 0 W). Every write bumps `last_updated`, and the recorder stores a states row for it even when all attributes are unrecorded. Charging Power alone wrote ~86,000 rows per day on one install before `_write_state()` limited attribute-only writes to one per `ATTR_ONLY_WRITE_INTERVAL`.
+  - The interval is the config entry option `attribute_write_interval` (`CONF_ATTR_WRITE_INTERVAL`); `ATTR_ONLY_WRITE_INTERVAL` is only its default for entries without the option.
+- Do not assign the entity state attribute (`_state_attr`, e.g. `_attr_native_value`) in `_async_update_validate_platform_state()` or other validation code; return the validated state and let `_write_state()` set it.
+  - `_write_state()` compares the new state with the current attribute to detect attribute-only updates. The sensor validation set `_attr_native_value` first, so every numeric sensor change looked unchanged and Charging Power updated only once per interval (issue #152).
 
 ### 4.4 Compatibility, Safety and Behaviour
 

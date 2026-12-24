@@ -16,6 +16,7 @@ CONF_CLOUD_API: Final = 'cloud_api'
 CONF_CLOUD: Final = 'cloud'
 CONF_CONNECTION: Final = 'connection'
 CONF_LOCAL: Final = 'local'
+CONF_ATTR_WRITE_INTERVAL: Final = 'attribute_write_interval'
 CONF_PUSH_ENTITIES: Final = 'push_entities'
 CONF_SERIAL: Final = 'serial'
 

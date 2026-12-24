@@ -11,7 +11,8 @@
 		    "friendly_name": "Name der Ladestation (nur Anzeigename)",
  		    "ip_address": "Lokale IP Adresse der Ladestation",
                     "password": "Password für die lokale verbindung zur Ladestation",
-                    "timeout": "Zeitüberschreitung für die Verbindungsherstellung und initialisierung"
+                    "timeout": "Zeitüberschreitung für die Verbindungsherstellung und initialisierung",
+                    "attribute_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen, wenn sich nur Attribute ändern (0 = jedes Update, max. 3600)"
                 },
                 "title": "Ladestation konfigurieren",
                 "description": "Konfiguration"
@@ -30,7 +31,8 @@
 		    "friendly_name": "Name der Ladestation (nur Anzeigename)",
  		    "ip_address": "Lokale IP Adresse der Ladestation",
                     "password": "Password für die lokale verbindung zur Ladestation",
-                    "timeout": "Zeitüberschreitung für die Verbindungsherstellung und initialisierung"
+                    "timeout": "Zeitüberschreitung für die Verbindungsherstellung und initialisierung",
+                    "attribute_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen, wenn sich nur Attribute ändern (0 = jedes Update, max. 3600)"
                 },
                 "title": "Ladestation konfigurieren",
                 "description": "Konfiguration"

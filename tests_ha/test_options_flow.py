@@ -45,6 +45,45 @@ async def test_options_flow_in_retry_state_applies_new_config(hass):
         assert connect.call_args.args[1]["ip_address"] == "192.0.2.10"
 
 
+async def test_options_flow_stores_attribute_write_interval(hass):
+    """The attribute write interval set in the options flow must be stored and reach the connect config."""
+    entry = MockConfigEntry(domain=DOMAIN, data={"connection": "local", "friendly_name": "Wattpilot", "password": "pw"})
+    entry.add_to_hass(hass)
+
+    with patch(CONNECT, AsyncMock(return_value=False)) as connect:
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"connection": "local"})
+        assert result["step_id"] == "config_local"
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {"friendly_name": "Wattpilot", "ip_address": "192.0.2.30", "password": "pw", "timeout": 5, "attribute_write_interval": 10},
+        )
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+
+        assert entry.options["attribute_write_interval"] == 10
+        assert connect.call_args.args[1]["attribute_write_interval"] == 10
+
+
+async def test_options_flow_defaults_attribute_write_interval(hass):
+    """Entries created before the option existed must default to 60 seconds."""
+    entry = MockConfigEntry(domain=DOMAIN, data={"connection": "local", "friendly_name": "Wattpilot", "password": "pw"})
+    entry.add_to_hass(hass)
+
+    with patch(CONNECT, AsyncMock(return_value=False)):
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        result = await _run_local_options_flow(hass, entry, "192.0.2.31")
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+
+    assert entry.options["attribute_write_interval"] == 60
+
+
 async def test_setup_uses_options_when_entry_data_is_empty(hass):
     """Values that are only left in the options must still be used for the connection."""
     entry = MockConfigEntry(
