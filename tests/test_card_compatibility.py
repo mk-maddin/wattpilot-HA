@@ -124,7 +124,7 @@ def test_sensor_polling_and_unique_ids_are_compatible(wp, caplog):
     hass = mock.MagicMock()
     entry = SimpleNamespace(data={"friendly_name": "TestCharger"}, entry_id="test")
     wp._connected = True
-    _receive(wp, {"c0n": "Test card", "c0e": 0, "c0i": False})
+    _receive(wp, {"c0n": "Test card", "c0e": 0, "c0i": False}, "fullStatus", partial=False)
     sensor = ChargerSensor(hass, entry, cfg, wp)
     assert sensor._init_failed is False
     assert sensor.available is True

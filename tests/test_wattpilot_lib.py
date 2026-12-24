@@ -124,3 +124,26 @@ class TestNoEventLoopBlocking:
             wp.serial = "12345678"
             wp.password = "other"
         hashing.assert_not_called()
+
+
+class TestPropsInitialization:
+
+    def _receive(self, wp, message_type, status, **extra):
+        wp._Wattpilot__on_message(None, json.dumps({"type": message_type, "status": status, **extra}))
+
+    def test_delta_during_partial_full_status_does_not_mark_initialized(self, wp):
+        self._receive(wp, "fullStatus", {"amp": 16}, partial=True)
+        self._receive(wp, "deltaStatus", {"nrg": [230, 231, 229, 0, 1, 2, 3, 100, 200, 300, 0, 600]})
+        assert wp.allPropsInitialized is False
+        self._receive(wp, "fullStatus", {"ebe": False}, partial=False)
+        assert wp.allPropsInitialized is True
+
+    def test_delta_marks_initialized_when_full_status_has_no_partial_flag(self, wp):
+        self._receive(wp, "fullStatus", {"amp": 16})
+        assert wp.allPropsInitialized is False
+        self._receive(wp, "deltaStatus", {"rbt": 1000})
+        assert wp.allPropsInitialized is True
+
+    def test_delta_before_any_full_status_does_not_mark_initialized(self, wp):
+        self._receive(wp, "deltaStatus", {"rbt": 1000})
+        assert wp.allPropsInitialized is False
