@@ -44,6 +44,7 @@ class ChargerPlatformEntity(Entity):
     # ~1/s while charging) and would create a new state_attributes row each time.
     _unrecorded_attributes = frozenset({MATCH_ALL})
     _last_write = None
+    _last_written_state = None
     _attr_write_interval = ATTR_ONLY_WRITE_INTERVAL
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, entity_cfg, charger) -> None:
@@ -388,11 +389,12 @@ class ChargerPlatformEntity(Entity):
     def _write_state(self, state) -> None:
         """Set the new state and write it, throttling writes where only attributes changed"""
         now = time.monotonic()
-        if (state == getattr(self, self._state_attr, None) and self._last_write is not None
+        if (self._last_write is not None and state == self._last_written_state
                 and now - self._last_write < self._attr_write_interval):
             return None
         setattr(self, self._state_attr, state)
         self._last_write = now
+        self._last_written_state = state
         self.async_write_ha_state()
 
 

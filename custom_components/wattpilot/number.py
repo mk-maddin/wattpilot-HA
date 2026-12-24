@@ -104,7 +104,6 @@ class ChargerNumber(ChargerPlatformEntity, NumberEntity):
 
     async def _async_update_validate_platform_state(self, state=None):
         """Async: Validate the given state for sensor specific requirements"""
-        if not self._attr_native_unit_of_measurement is None: self._attr_native_value = state
         return state
 
 

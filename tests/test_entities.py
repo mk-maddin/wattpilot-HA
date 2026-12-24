@@ -276,6 +276,17 @@ class TestAttributeOnlyWriteThrottle:
                 _run(e.async_local_push(0))
         assert e.async_write_ha_state.call_count == 3
 
+    def test_change_written_even_if_state_attr_was_set_before(self, charger):
+        """A platform that sets the state attribute before _write_state must not
+        make a real change look unchanged; compare with the last written state (#152)."""
+        e = self._counting_entity(charger)
+        with mock.patch.object(entities_module, "time") as clock:
+            clock.monotonic.side_effect = [0, 1]
+            _run(e.async_local_push(0))
+            setattr(e, e._state_attr, 1)
+            _run(e.async_local_push(1))
+        assert e.async_write_ha_state.call_count == 2
+
     def test_missing_interval_falls_back_to_default(self, charger):
         e = _entity(self.CFG, charger)
         assert e._attr_write_interval == 60

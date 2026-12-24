@@ -98,6 +98,10 @@ _stub_module("homeassistant.components.sensor",
     SensorEntity=_Entity,
     UNIT_CONVERTERS={},
 )
+_stub_module("homeassistant.components.number",
+    NumberEntity=_Entity,
+    UNIT_CONVERTERS={},
+)
 # HA root
 _stub_module("homeassistant",
     core=sys.modules["homeassistant.core"],
@@ -188,12 +192,18 @@ _sensor_mod = _load_file_as_module(
     "custom_components/wattpilot/sensor.py",
     "custom_components.wattpilot.sensor",
 )
+# Load number
+_number_mod = _load_file_as_module(
+    "custom_components/wattpilot/number.py",
+    "custom_components.wattpilot.number",
+)
 
 # Expose for tests
 GetChargerProp = _utils_mod.GetChargerProp
 async_GetChargerProp = _utils_mod.async_GetChargerProp
 ChargerPlatformEntity = _entities_mod.ChargerPlatformEntity
 ChargerSensor = _sensor_mod.ChargerSensor
+ChargerNumber = _number_mod.ChargerNumber
 
 
 # ---------------------------------------------------------------------------
