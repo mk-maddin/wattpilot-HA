@@ -10,7 +10,7 @@ import threading
 import pytest
 from aiohttp import web
 from homeassistant.config_entries import ConfigEntryState
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 DOMAIN = "wattpilot"
 SERIAL = "12345678"
