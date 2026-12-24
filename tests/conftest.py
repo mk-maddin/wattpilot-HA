@@ -47,6 +47,7 @@ class _EntityCategory:
 class _Entity:
     """Minimal HA Entity stub."""
     async_write_ha_state = mock.MagicMock()
+    async_will_remove_from_hass = mock.AsyncMock()
     enabled = True
 
 
@@ -78,7 +79,7 @@ _stub_module("homeassistant.const",
     STATE_UNKNOWN=STATE_UNKNOWN,
 )
 # HA core
-_stub_module("homeassistant.core", HomeAssistant=object)
+_stub_module("homeassistant.core", HomeAssistant=object, callback=lambda func: func)
 # HA config_entries
 _stub_module("homeassistant.config_entries", ConfigEntry=object)
 # HA loader
@@ -90,6 +91,7 @@ _stub_module("homeassistant.helpers.entity",
     EntityCategory=_EntityCategory,
     DeviceInfo=dict,
 )
+_stub_module("homeassistant.helpers.event", async_call_later=mock.MagicMock())
 _stub_module("homeassistant.helpers.device_registry")
 # HA components
 _stub_module("homeassistant.components")
@@ -135,6 +137,9 @@ def _stub_const():
     m = _stub_module("custom_components.wattpilot.const",
         ATTR_ONLY_WRITE_INTERVAL=60,
         CONF_ATTR_WRITE_INTERVAL="attribute_write_interval",
+        CONF_ENERGY_WRITE_INTERVAL="energy_write_interval",
+        ENERGY_WRITE_INTERVAL=60,
+        ENERGY_WRITE_INTERVAL_PROPS=["wh", "eto"],
         CONF_CHARGER="charger",
         CARD_NAME_PROPERTIES=frozenset(f"c{index}n" for index in range(10)),
         CONF_CONNECTION="connection",

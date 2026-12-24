@@ -13,6 +13,7 @@
                     "password": "Your charger connection local user password",
                     "timeout": "Timeout for connection establishing & initialization",
                     "attribute_write_interval": "Minimum seconds between writes when only attributes changed (0 = every update, max 3600)",
+                    "energy_write_interval": "Minimum seconds between writes of the energy sensors Connection Charged and Totally Charged (0 = every update, max 3600)",
 		    "cloud_api": "Enable go-e Cloud API",
 		    "debug_properties": "Log all property changes"
                 },
@@ -35,6 +36,7 @@
                     "password": "Your charger connection local user password",
                     "timeout": "Timeout for connection establishing & initialization",
                     "attribute_write_interval": "Minimum seconds between writes when only attributes changed (0 = every update, max 3600)",
+                    "energy_write_interval": "Minimum seconds between writes of the energy sensors Connection Charged and Totally Charged (0 = every update, max 3600)",
 		    "cloud_api": "Enable go-e Cloud API",
 		    "debug_properties": "Log all property changes"		    
                 },

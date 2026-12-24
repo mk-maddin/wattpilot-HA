@@ -22,8 +22,11 @@ from .entities import ChargerPlatformEntity
 
 from .const import (
     CONF_CHARGER,
+    CONF_ENERGY_WRITE_INTERVAL,
     CONF_PUSH_ENTITIES,
     DOMAIN,
+    ENERGY_WRITE_INTERVAL,
+    ENERGY_WRITE_INTERVAL_PROPS,
 )
 
 _LOGGER: Final = logging.getLogger(__name__)
@@ -97,6 +100,8 @@ class ChargerSensor(ChargerPlatformEntity, SensorEntity):
            self._state_enum = dict(self._entity_cfg.get('enum', None))
         if not self._entity_cfg.get('html_unescape', None) is None:
            self._html_unescape = True
+        if self._source == 'property' and self._identifier in ENERGY_WRITE_INTERVAL_PROPS:
+            self._state_write_interval = self._get_write_interval(CONF_ENERGY_WRITE_INTERVAL, ENERGY_WRITE_INTERVAL)
 
     @property
     def should_poll(self) -> bool:

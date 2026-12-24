@@ -8,11 +8,12 @@ import re
 import time
 from packaging.version import Version
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity import EntityCategory
+from homeassistant.helpers.event import async_call_later
 from homeassistant.const import (
     CONF_FRIENDLY_NAME,
     CONF_IP_ADDRESS,
@@ -46,6 +47,9 @@ class ChargerPlatformEntity(Entity):
     _last_write = None
     _last_written_state = None
     _attr_write_interval = ATTR_ONLY_WRITE_INTERVAL
+    _state_write_interval = 0
+    _pending_state = None
+    _pending_write_cancel = None
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, entity_cfg, charger) -> None:
         """Initialize the object."""
@@ -62,7 +66,7 @@ class ChargerPlatformEntity(Entity):
  
             self._entry = entry
             self.hass = hass 
-            self._attr_write_interval = self._get_attr_write_interval()
+            self._attr_write_interval = self._get_write_interval(CONF_ATTR_WRITE_INTERVAL, ATTR_ONLY_WRITE_INTERVAL)
  
             self._init_failed=True
             self._fw_supported = self._check_firmware_supported()
@@ -111,16 +115,16 @@ class ChargerPlatformEntity(Entity):
             return None
 
 
-    def _get_attr_write_interval(self):
-        """Return the configured minimum seconds between attribute-only state writes"""
+    def _get_write_interval(self, conf_key, default):
+        """Return the configured minimum seconds between state writes for the given option"""
         entry_data = self.hass.data.get(DOMAIN, {}).get(self._entry.entry_id, None)
         config_params = entry_data.get(CONF_PARAMS, None) if entry_data else None
-        if not config_params: return ATTR_ONLY_WRITE_INTERVAL
+        if not config_params: return default
         try:
-            return int(config_params.get(CONF_ATTR_WRITE_INTERVAL, ATTR_ONLY_WRITE_INTERVAL))
+            return int(config_params.get(conf_key, default))
         except (TypeError, ValueError):
-            _LOGGER.warning("%s - %s: _get_attr_write_interval: invalid interval %s - use default %s", self._charger_id, self._identifier, config_params.get(CONF_ATTR_WRITE_INTERVAL), ATTR_ONLY_WRITE_INTERVAL)
-            return ATTR_ONLY_WRITE_INTERVAL
+            _LOGGER.warning("%s - %s: _get_write_interval: invalid %s %s - use default %s", self._charger_id, self._identifier, conf_key, config_params.get(conf_key), default)
+            return default
 
 
     def _init_platform_specific(self): 
@@ -387,11 +391,49 @@ class ChargerPlatformEntity(Entity):
 
 
     def _write_state(self, state) -> None:
-        """Set the new state and write it, throttling writes where only attributes changed"""
+        """Set the new state and write it, throttling attribute-only writes and, if an interval is set, state changes"""
         now = time.monotonic()
-        if (self._last_write is not None and state == self._last_written_state
-                and now - self._last_write < self._attr_write_interval):
+        unchanged = self._last_write is not None and state == self._last_written_state
+        interval = self._attr_write_interval if unchanged else self._state_write_interval
+        if self._last_write is not None and now - self._last_write < interval:
+            if unchanged:
+                self._cancel_pending_write()
+            else:
+                self._schedule_pending_write(state, interval - (now - self._last_write))
             return None
+        self._cancel_pending_write()
+        self._commit_state(state, now)
+
+
+    def _schedule_pending_write(self, state, delay) -> None:
+        """Keep the latest throttled state and write it once the interval is over"""
+        self._pending_state = state
+        if self._pending_write_cancel is None:
+            self._pending_write_cancel = async_call_later(self.hass, delay, self._write_pending_state)
+
+
+    @callback
+    def _write_pending_state(self, _now) -> None:
+        """Write the latest throttled state"""
+        self._pending_write_cancel = None
+        self._commit_state(self._pending_state, time.monotonic())
+
+
+    def _cancel_pending_write(self) -> None:
+        """Drop a throttled state that was not written yet"""
+        if self._pending_write_cancel is not None:
+            self._pending_write_cancel()
+            self._pending_write_cancel = None
+
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Async: Cancel a scheduled write when the entity is removed"""
+        self._cancel_pending_write()
+        await super().async_will_remove_from_hass()
+
+
+    def _commit_state(self, state, now) -> None:
+        """Set the new state and write it to Home Assistant"""
         setattr(self, self._state_attr, state)
         self._last_write = now
         self._last_written_state = state

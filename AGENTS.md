@@ -221,6 +221,10 @@ Follow Home Assistant conventions and current Python best practices:
 - Write entity state through `ChargerPlatformEntity._write_state()`, not `async_write_ha_state()` directly, in push and poll paths.
   - The charger pushes some properties about once per second even when the state is unchanged (e.g. `nrg` per-phase voltages while idle at 0 W). Every write bumps `last_updated`, and the recorder stores a states row for it even when all attributes are unrecorded. Charging Power alone wrote ~86,000 rows per day on one install before `_write_state()` limited attribute-only writes to one per `ATTR_ONLY_WRITE_INTERVAL`.
   - The interval is the config entry option `attribute_write_interval` (`CONF_ATTR_WRITE_INTERVAL`); `ATTR_ONLY_WRITE_INTERVAL` is only its default for entries without the option.
+  - State changes are written at once unless the entity sets `_state_write_interval`. Only the sensors in `ENERGY_WRITE_INTERVAL_PROPS` (`wh`, `eto`) do, from the option `energy_write_interval`.
+    - Both change about once per second while charging (~3560 recorder rows per hour each) and `eto` cannot be excluded from the recorder when it feeds the Energy dashboard (issue #137). Load management needs Charging Power and Max Charging Current without delay (issue #152).
+  - Never drop a throttled state change; schedule it with `_schedule_pending_write()`.
+    - The charger stops pushing `wh` and `eto` when charging ends, so a dropped last value would stay missing until the next session.
 - Do not assign the entity state attribute (`_state_attr`, e.g. `_attr_native_value`) in `_async_update_validate_platform_state()` or other validation code; return the validated state and let `_write_state()` set it.
   - The sensor and number validation set `_attr_native_value` first. `_write_state()` then compared against that attribute, so every numeric change looked unchanged and Charging Power and Max Charging Current reached Home Assistant only once per interval (issue #152).
 - Keep `_write_state()` comparing against `_last_written_state`, the last state it wrote, not against the state attribute.

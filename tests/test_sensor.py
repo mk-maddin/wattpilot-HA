@@ -108,11 +108,10 @@ class TestSensorStateValidation:
     def test_changed_numeric_state_always_written(self):
         """A numeric sensor whose value changes must be written on every change,
         not only once per attribute-only write interval (#152)."""
-        s = _sensor({"id": "eto", "source": "property", "name": "Charged",
-                     "device_class": "energy", "state_class": "total",
-                     "unit_of_measurement": "Wh", "default_state": -1})
-        if s._init_failed:
-            pytest.skip("eto not available")
+        s = _sensor({"id": "nrg", "source": "property", "name": "Charging Power",
+                     "device_class": "power", "state_class": "measurement",
+                     "unit_of_measurement": "W", "default_state": -1}, MockCharger(extra_props={"nrg": 1}))
+        assert not s._init_failed
         s.async_write_ha_state = mock.MagicMock()
         with mock.patch.object(entities_module, "time") as clock:
             clock.monotonic.side_effect = [0, 1, 2]
@@ -162,3 +161,67 @@ class TestSensorStateValidation:
         await s._async_update_validate_platform_state(42)
         # No unit → assignment skipped → value unchanged
         assert s._attr_native_value == sentinel
+
+
+# ---------------------------------------------------------------------------
+# Recorder load — energy sensors are limited to one write per interval (#137)
+# ---------------------------------------------------------------------------
+
+class TestEnergyWriteInterval:
+
+    @staticmethod
+    def _push(monkeypatch, steps, prop="wh", interval=None):
+        """Push (time, value) steps; return the sensor, its written values and the scheduling mock."""
+        hass = _make_hass()
+        if interval is not None:
+            hass.data["wattpilot"]["test_entry_id"]["params"]["energy_write_interval"] = interval
+        s = ChargerSensor(hass, _make_entry(), {"id": prop, "source": "property", "name": "Sensor", "unit_of_measurement": "Wh"}, MockCharger(extra_props={"wh": 1, "eto": 1, "nrg": 1}))
+        assert not s._init_failed
+        written = []
+        s.async_write_ha_state = lambda: written.append(s._attr_native_value)
+        later = mock.MagicMock()
+        clock = mock.MagicMock()
+        monkeypatch.setattr(entities_module, "async_call_later", later)
+        monkeypatch.setattr(entities_module, "time", clock)
+        for now, value in steps:
+            clock.monotonic.return_value = now
+            _run(s.async_local_push(value))
+        return s, written, later
+
+    @pytest.mark.parametrize("prop", ["wh", "eto"])
+    def test_changes_are_throttled_and_latest_value_is_written(self, monkeypatch, prop):
+        s, written, later = self._push(monkeypatch, [(0, 10), (1, 11), (2, 12)], prop)
+        assert written == [10]
+        later.assert_called_once()
+        assert later.call_args.args[1] == 59
+        later.call_args.args[2](None)
+        assert written == [10, 12]
+        assert s._pending_write_cancel is None
+
+    def test_change_after_interval_is_written_and_cancels_pending(self, monkeypatch):
+        _, written, later = self._push(monkeypatch, [(0, 10), (1, 11), (60, 12)])
+        assert written == [10, 12]
+        later.return_value.assert_called_once()
+
+    def test_return_to_written_value_drops_pending(self, monkeypatch):
+        s, written, later = self._push(monkeypatch, [(0, 10), (1, 11), (2, 10)])
+        assert written == [10]
+        later.return_value.assert_called_once()
+        assert s._pending_write_cancel is None
+
+    def test_configured_interval_and_zero(self, monkeypatch):
+        _, written, _ = self._push(monkeypatch, [(0, 10), (5, 11), (10, 12)], interval=10)
+        assert written == [10, 12]
+        _, written, later = self._push(monkeypatch, [(0, 10), (0, 11), (1, 12)], interval=0)
+        assert written == [10, 11, 12]
+        later.assert_not_called()
+
+    def test_other_sensors_are_not_throttled(self, monkeypatch):
+        _, written, later = self._push(monkeypatch, [(0, 10), (1, 11), (2, 12)], "nrg")
+        assert written == [10, 11, 12]
+        later.assert_not_called()
+
+    def test_removal_cancels_pending(self, monkeypatch):
+        s, _, later = self._push(monkeypatch, [(0, 10), (1, 11)])
+        _run(s.async_will_remove_from_hass())
+        later.return_value.assert_called_once()
