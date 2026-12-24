@@ -71,7 +71,7 @@ jobs:
   # -------------------------------------------------------------------------
   # 4. Flow tests against a real Home Assistant core
   #    Runs config entry setup and the options flow with the HA version that
-  #    pytest-homeassistant-custom-component pins (no real charger required).
+  #    pytest-homeassistant is pinned to (no real charger required).
   # -------------------------------------------------------------------------
   ha-flow-tests:
     name: HA Flow Tests (real Home Assistant core)
@@ -88,7 +88,7 @@ jobs:
 
       - name: Install test dependencies
         run: |
-          pip install pytest-homeassistant-custom-component \
+          pip install "pytest-homeassistant[bluetooth]==2026.12.3" \
             bcrypt \
             websocket-client \
             "importlib_metadata>=4.0.0" \
@@ -96,7 +96,7 @@ jobs:
             "aiofiles>=23.2.1"
 
       - name: Run flow tests
-        run: pytest tests_ha/ -v --tb=short
+        run: pytest tests_ha/ -v --tb=short -p no:respx
 
   # -------------------------------------------------------------------------
   # 5. HA compatibility check
