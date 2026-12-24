@@ -147,6 +147,23 @@ def test_sensor_polling_and_unique_ids_are_compatible(wp, caplog):
     assert sensor.available is False
 
 
+def test_number_of_phases_sensor_follows_pushes(wp):
+    root = pathlib.Path(__file__).parent.parent
+    cfg = yaml.safe_load((root / "custom_components/wattpilot/sensor.yaml").read_text(encoding="utf-8"))["sensor"]
+    cfg = next(item for item in cfg if item["id"] == "pnp")
+    entry = SimpleNamespace(data={"friendly_name": "TestCharger"}, entry_id="test")
+    wp._connected = True
+    _receive(wp, {"pnp": 0}, "fullStatus", partial=False)
+    sensor = ChargerSensor(mock.MagicMock(), entry, cfg, wp)
+    assert sensor._init_failed is False
+    assert sensor._attr_unique_id == "TestCharger-pnp"
+    asyncio.run(sensor.async_local_poll())
+    assert sensor._attr_native_value == 0
+    for phases in (1, 3, 0):
+        asyncio.run(sensor.async_local_push(phases))
+        assert sensor._attr_native_value == phases
+
+
 def test_diagnostics_redaction_keys(monkeypatch):
     monkeypatch.setitem(sys.modules, "importlib_metadata", SimpleNamespace(version=mock.Mock()))
     monkeypatch.setitem(sys.modules, "homeassistant.components.diagnostics", SimpleNamespace(async_redact_data=mock.Mock()))

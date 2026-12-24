@@ -409,6 +409,13 @@ sensor:
       - N_PowerRelative:15
 
   - source: property
+    id: pnp
+    name: "Number of Phases"
+    description: "Number of phases reported by the charger"
+    icon: "mdi:sine-wave"
+    entity_category: diagnostic
+
+  - source: property
     id: qsw
     name: "Webserver Queue"
     description: "Queue size webserver/websocket"
