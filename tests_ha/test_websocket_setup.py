@@ -3,6 +3,7 @@
 from __future__ import annotations
 import asyncio
 import base64
+from datetime import timedelta
 import hashlib
 import json
 import threading
@@ -10,7 +11,8 @@ import threading
 import pytest
 from aiohttp import web
 from homeassistant.config_entries import ConfigEntryState
-from pytest_homeassistant.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
 DOMAIN = "wattpilot"
 SERIAL = "12345678"
@@ -76,6 +78,18 @@ async def test_setup_push_and_unload_without_threads(hass):
 
         await fake.sockets[0].send_json({"type": "deltaStatus", "status": {"wh": 12, "rbt": 2000}})
         await _wait_for(lambda: getattr(_state(hass, "Connection Charged"), "state", None) == "12")
+
+        await fake.sockets[0].send_json({"type": "deltaStatus", "status": {"wh": 20}})
+        await _wait_for(lambda: charger.allProps["wh"] == 20)
+        await hass.async_block_till_done()
+        assert _state(hass, "Connection Charged").state == "12"
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=61))
+        await hass.async_block_till_done()
+        assert _state(hass, "Connection Charged").state == "20"
+
+        await fake.sockets[0].send_json({"type": "deltaStatus", "status": {"wh": 21}})
+        await _wait_for(lambda: charger.allProps["wh"] == 21)
+        await hass.async_block_till_done()
 
         task = charger._task
         assert await hass.config_entries.async_unload(entry.entry_id)

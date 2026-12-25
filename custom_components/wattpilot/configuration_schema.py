@@ -23,6 +23,8 @@ from .const import (
     ATTR_ONLY_WRITE_INTERVAL,
     CONF_ATTR_WRITE_INTERVAL,
     CONF_CONNECTION,
+    CONF_ENERGY_WRITE_INTERVAL,
+    ENERGY_WRITE_INTERVAL,
     CONF_CLOUD,
     CONF_LOCAL,
     CONF_SERIAL,
@@ -33,7 +35,7 @@ from .const import (
 
 _LOGGER: Final = logging.getLogger(__name__)
 
-ATTR_WRITE_INTERVAL_VALIDATOR: Final = vol.All(cv.positive_int, vol.Range(max=3600))
+WRITE_INTERVAL_VALIDATOR: Final = vol.All(cv.positive_int, vol.Range(max=3600))
 
 CONNECTION_SCHEMA: Final = vol.Schema({
     vol.Required(CONF_CONNECTION, default=CONF_LOCAL): SelectSelector(SelectSelectorConfig(options=[CONF_LOCAL, CONF_CLOUD])),
@@ -45,7 +47,8 @@ LOCAL_SCHEMA: Final = vol.Schema({
     vol.Required(CONF_IP_ADDRESS, default=None): cv.string,
     vol.Required(CONF_PASSWORD, default=None): cv.string,
     vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): cv.positive_int,
-    vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=ATTR_ONLY_WRITE_INTERVAL): ATTR_WRITE_INTERVAL_VALIDATOR,
+    vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=ATTR_ONLY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
+    vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=ENERGY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
 })
 
 
@@ -54,7 +57,8 @@ CLOUD_SCHEMA: Final = vol.Schema({
     vol.Required(CONF_SERIAL, default=None): cv.string,
     vol.Required(CONF_PASSWORD, default=None): cv.string,
     vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): cv.positive_int,
-    vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=ATTR_ONLY_WRITE_INTERVAL): ATTR_WRITE_INTERVAL_VALIDATOR,
+    vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=ATTR_ONLY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
+    vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=ENERGY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
 })
 
 
@@ -67,7 +71,8 @@ async def async_get_OPTIONS_LOCAL_SCHEMA(current_data):
             vol.Required(CONF_IP_ADDRESS, default=current_data.get(CONF_IP_ADDRESS,None)): cv.string,
             vol.Required(CONF_PASSWORD, default=current_data.get(CONF_PASSWORD,None)): cv.string,
             vol.Optional(CONF_TIMEOUT, default=current_data.get(CONF_TIMEOUT,DEFAULT_TIMEOUT)): cv.positive_int,
-            vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=current_data.get(CONF_ATTR_WRITE_INTERVAL,ATTR_ONLY_WRITE_INTERVAL)): ATTR_WRITE_INTERVAL_VALIDATOR,
+            vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=current_data.get(CONF_ATTR_WRITE_INTERVAL,ATTR_ONLY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
+            vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=current_data.get(CONF_ENERGY_WRITE_INTERVAL,ENERGY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
         })
         await asyncio.sleep(0)
         return OPTIONS_LOCAL_SCHEMA
@@ -85,7 +90,8 @@ async def async_get_OPTIONS_CLOUD_SCHEMA(current_data):
             vol.Required(CONF_SERIAL, default=current_data.get(CONF_SERIAL,None)): cv.string,
             vol.Required(CONF_PASSWORD, default=current_data.get(CONF_PASSWORD,None)): cv.string,
             vol.Optional(CONF_TIMEOUT, default=current_data.get(CONF_TIMEOUT,DEFAULT_TIMEOUT)): cv.positive_int,
-            vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=current_data.get(CONF_ATTR_WRITE_INTERVAL,ATTR_ONLY_WRITE_INTERVAL)): ATTR_WRITE_INTERVAL_VALIDATOR,
+            vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=current_data.get(CONF_ATTR_WRITE_INTERVAL,ATTR_ONLY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
+            vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=current_data.get(CONF_ENERGY_WRITE_INTERVAL,ENERGY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
         })
         await asyncio.sleep(0)
         return OPTIONS_CLOUD_SCHEMA

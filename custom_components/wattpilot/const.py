@@ -17,11 +17,14 @@ CONF_CLOUD: Final = 'cloud'
 CONF_CONNECTION: Final = 'connection'
 CONF_LOCAL: Final = 'local'
 CONF_ATTR_WRITE_INTERVAL: Final = 'attribute_write_interval'
+CONF_ENERGY_WRITE_INTERVAL: Final = 'energy_write_interval'
 CONF_PUSH_ENTITIES: Final = 'push_entities'
 CONF_SERIAL: Final = 'serial'
 
 DEFAULT_TIMEOUT: Final = 15
 ATTR_ONLY_WRITE_INTERVAL: Final = 60
+ENERGY_WRITE_INTERVAL: Final = 60
+ENERGY_WRITE_INTERVAL_PROPS: Final = ["wh", "eto"]
 
 EVENT_PROPS_ID: Final = DOMAIN + '_property_message'
 EVENT_PROPS: Final = ["ftt", "cak"]

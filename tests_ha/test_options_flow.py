@@ -59,13 +59,15 @@ async def test_options_flow_stores_attribute_write_interval(hass):
         assert result["step_id"] == "config_local"
         result = await hass.config_entries.options.async_configure(
             result["flow_id"],
-            {"friendly_name": "Wattpilot", "ip_address": "192.0.2.30", "password": "pw", "timeout": 5, "attribute_write_interval": 10},
+            {"friendly_name": "Wattpilot", "ip_address": "192.0.2.30", "password": "pw", "timeout": 5, "attribute_write_interval": 10, "energy_write_interval": 20},
         )
         assert result["type"] is FlowResultType.CREATE_ENTRY
         await hass.async_block_till_done()
 
         assert entry.options["attribute_write_interval"] == 10
         assert connect.call_args.args[1]["attribute_write_interval"] == 10
+        assert entry.options["energy_write_interval"] == 20
+        assert connect.call_args.args[1]["energy_write_interval"] == 20
 
 
 async def test_options_flow_defaults_attribute_write_interval(hass):
@@ -82,6 +84,7 @@ async def test_options_flow_defaults_attribute_write_interval(hass):
         await hass.async_block_till_done()
 
     assert entry.options["attribute_write_interval"] == 60
+    assert entry.options["energy_write_interval"] == 60
 
 
 async def test_setup_uses_options_when_entry_data_is_empty(hass):

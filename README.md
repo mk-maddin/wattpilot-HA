@@ -101,13 +101,16 @@ for the integration to appear within the integration store.
 
 ![screenshot of Config Flow](doc/config_flow1.jpg)
 
-### Attribute write interval
+### Write intervals
 
 The charger pushes some values about once per second even when the entity state did not change (e.g. per-phase voltages on Charging Power while idle).
 To limit Home Assistant recorder load, a state write where only attributes changed is done at most once per `attribute_write_interval` seconds (default `60`).
-Changes of the entity state itself (e.g. a new charging power value) are always written immediately.
+Changes of the entity state itself (e.g. a new charging power value) are written immediately, except for the two energy sensors below.
 
-You can change the interval during setup or later via the integration's "Configure" button (`0` = write every update, maximum `3600`).
+While charging, the energy sensors Connection Charged and Totally Charged change about once per second.
+They are written at most once per `energy_write_interval` seconds (default `60`). The latest value is written when the interval is over, so the final value of a charging session is not lost.
+
+You can change both intervals during setup or later via the integration's "Configure" button (`0` = write every update, maximum `3600`).
 
 # Credits:
 
