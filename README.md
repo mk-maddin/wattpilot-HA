@@ -105,12 +105,14 @@ for the integration to appear within the integration store.
 
 The charger pushes some values about once per second even when the entity state did not change (e.g. per-phase voltages on Charging Power while idle).
 To limit Home Assistant recorder load, a state write where only attributes changed is done at most once per `attribute_write_interval` seconds (default `60`).
-Changes of the entity state itself (e.g. a new charging power value) are written immediately, except for the two energy sensors below.
+Changes of the entity state itself (e.g. a new charging power value) are written immediately, except for the sensors below.
 
 While charging, the energy sensors Connection Charged and Totally Charged change about once per second.
 They are written at most once per `energy_write_interval` seconds (default `60`). The latest value is written when the interval is over, so the final value of a charging session is not lost.
 
-You can change both intervals during setup or later via the integration's "Configure" button (`0` = write every update, maximum `3600`).
+The WiFi Signal sensor (disabled by default) also changes about once per second. It is written at most once per `wifi_write_interval` seconds (default `60`) in the same way.
+
+You can change these intervals during setup or later via the integration's "Configure" button (`0` = write every update, maximum `3600`).
 
 # Credits:
 

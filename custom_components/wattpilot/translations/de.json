@@ -13,7 +13,8 @@
                     "password": "Password für die lokale verbindung zur Ladestation",
                     "timeout": "Zeitüberschreitung für die Verbindungsherstellung und initialisierung",
                     "attribute_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen, wenn sich nur Attribute ändern (0 = jedes Update, max. 3600)",
-                    "energy_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen der Energiesensoren Connection Charged und Totally Charged (0 = jedes Update, max. 3600)"
+                    "energy_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen der Energiesensoren Connection Charged und Totally Charged (0 = jedes Update, max. 3600)",
+                    "wifi_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen des Sensors WiFi Signal (0 = jedes Update, max. 3600)"
                 },
                 "title": "Ladestation konfigurieren",
                 "description": "Konfiguration"
@@ -34,7 +35,8 @@
                     "password": "Password für die lokale verbindung zur Ladestation",
                     "timeout": "Zeitüberschreitung für die Verbindungsherstellung und initialisierung",
                     "attribute_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen, wenn sich nur Attribute ändern (0 = jedes Update, max. 3600)",
-                    "energy_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen der Energiesensoren Connection Charged und Totally Charged (0 = jedes Update, max. 3600)"
+                    "energy_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen der Energiesensoren Connection Charged und Totally Charged (0 = jedes Update, max. 3600)",
+                    "wifi_write_interval": "Mindestabstand in Sekunden zwischen Schreibvorgängen des Sensors WiFi Signal (0 = jedes Update, max. 3600)"
                 },
                 "title": "Ladestation konfigurieren",
                 "description": "Konfiguration"

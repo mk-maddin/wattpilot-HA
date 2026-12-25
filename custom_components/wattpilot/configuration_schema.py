@@ -31,6 +31,8 @@ from .const import (
     DEFAULT_NAME,
     DEFAULT_TIMEOUT,
     DOMAIN,
+    CONF_WIFI_WRITE_INTERVAL,
+    WIFI_WRITE_INTERVAL,
 )
 
 _LOGGER: Final = logging.getLogger(__name__)
@@ -49,6 +51,7 @@ LOCAL_SCHEMA: Final = vol.Schema({
     vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): cv.positive_int,
     vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=ATTR_ONLY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
     vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=ENERGY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
+    vol.Optional(CONF_WIFI_WRITE_INTERVAL, default=WIFI_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
 })
 
 
@@ -59,6 +62,7 @@ CLOUD_SCHEMA: Final = vol.Schema({
     vol.Optional(CONF_TIMEOUT, default=DEFAULT_TIMEOUT): cv.positive_int,
     vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=ATTR_ONLY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
     vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=ENERGY_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
+    vol.Optional(CONF_WIFI_WRITE_INTERVAL, default=WIFI_WRITE_INTERVAL): WRITE_INTERVAL_VALIDATOR,
 })
 
 
@@ -73,6 +77,7 @@ async def async_get_OPTIONS_LOCAL_SCHEMA(current_data):
             vol.Optional(CONF_TIMEOUT, default=current_data.get(CONF_TIMEOUT,DEFAULT_TIMEOUT)): cv.positive_int,
             vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=current_data.get(CONF_ATTR_WRITE_INTERVAL,ATTR_ONLY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
             vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=current_data.get(CONF_ENERGY_WRITE_INTERVAL,ENERGY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
+            vol.Optional(CONF_WIFI_WRITE_INTERVAL, default=current_data.get(CONF_WIFI_WRITE_INTERVAL,WIFI_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
         })
         await asyncio.sleep(0)
         return OPTIONS_LOCAL_SCHEMA
@@ -92,6 +97,7 @@ async def async_get_OPTIONS_CLOUD_SCHEMA(current_data):
             vol.Optional(CONF_TIMEOUT, default=current_data.get(CONF_TIMEOUT,DEFAULT_TIMEOUT)): cv.positive_int,
             vol.Optional(CONF_ATTR_WRITE_INTERVAL, default=current_data.get(CONF_ATTR_WRITE_INTERVAL,ATTR_ONLY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
             vol.Optional(CONF_ENERGY_WRITE_INTERVAL, default=current_data.get(CONF_ENERGY_WRITE_INTERVAL,ENERGY_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
+            vol.Optional(CONF_WIFI_WRITE_INTERVAL, default=current_data.get(CONF_WIFI_WRITE_INTERVAL,WIFI_WRITE_INTERVAL)): WRITE_INTERVAL_VALIDATOR,
         })
         await asyncio.sleep(0)
         return OPTIONS_CLOUD_SCHEMA
