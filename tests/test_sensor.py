@@ -7,6 +7,8 @@ import pytest
 
 from tests.conftest import ChargerSensor, MockCharger
 
+import custom_components.wattpilot.entities as entities_module
+
 STATE_UNKNOWN = "unknown"
 
 
@@ -89,16 +91,35 @@ class TestSensorStateValidation:
         assert result is None
         assert not isinstance(s._attr_native_value, str)
 
-    async def test_valid_numeric_state_updates_native_value(self):
+    async def test_valid_numeric_state_is_returned_without_setting_native_value(self):
+        """Validation must leave _attr_native_value to _write_state, otherwise
+        _write_state sees every change as unchanged and throttles it (#152)."""
         s = _sensor({"id": "eto", "source": "property", "name": "Charged",
                      "device_class": "energy", "state_class": "total",
                      "unit_of_measurement": "Wh", "default_state": -1})
         if s._init_failed:
             pytest.skip("eto not available")
 
+        s._attr_native_value = 1
         result = await s._async_update_validate_platform_state(12345)
         assert result == 12345
-        assert s._attr_native_value == 12345
+        assert s._attr_native_value == 1
+
+    def test_changed_numeric_state_always_written(self):
+        """A numeric sensor whose value changes must be written on every change,
+        not only once per attribute-only write interval (#152)."""
+        s = _sensor({"id": "eto", "source": "property", "name": "Charged",
+                     "device_class": "energy", "state_class": "total",
+                     "unit_of_measurement": "Wh", "default_state": -1})
+        if s._init_failed:
+            pytest.skip("eto not available")
+        s.async_write_ha_state = mock.MagicMock()
+        with mock.patch.object(entities_module, "time") as clock:
+            clock.monotonic.side_effect = [0, 1, 2]
+            for value in (100, 200, 300):
+                _run(s.async_local_push(value))
+        assert s.async_write_ha_state.call_count == 3
+        assert s._attr_native_value == 300
 
     async def test_none_state_becomes_unknown(self):
         s = _sensor({"id": "car", "source": "property", "name": "CarState"})

@@ -123,7 +123,6 @@ class ChargerSensor(ChargerPlatformEntity, SensorEntity):
                 if state == STATE_UNKNOWN:
                     self._attr_native_value = None
                     return None
-                self._attr_native_value = state
             return state
         except Exception as e:
             _LOGGER.error("%s - %s: _async_update_validate_platform_state failed: %s (%s.%s)", self._charger_id, self._identifier, str(e), e.__class__.__module__, type(e).__name__)

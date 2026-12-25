@@ -252,3 +252,41 @@ class TestAttributeOnlyWriteThrottle:
             for value in (0, 1, 2):
                 _run(e.async_local_push(value))
         assert e.async_write_ha_state.call_count == 3
+
+    def test_configured_interval_is_used(self, charger):
+        hass = _make_hass()
+        hass.data["wattpilot"]["test_entry_id"]["params"]["attribute_write_interval"] = 10
+        e = ChargerPlatformEntity(hass, _make_entry(), self.CFG, charger)
+        e.async_write_ha_state = mock.MagicMock()
+        assert e._attr_write_interval == 10
+        with mock.patch.object(entities_module, "time") as clock:
+            clock.monotonic.side_effect = [0, 5, 11]
+            for _ in range(3):
+                _run(e.async_local_push(0))
+        assert e.async_write_ha_state.call_count == 2
+
+    def test_interval_zero_writes_every_update(self, charger):
+        hass = _make_hass()
+        hass.data["wattpilot"]["test_entry_id"]["params"]["attribute_write_interval"] = 0
+        e = ChargerPlatformEntity(hass, _make_entry(), self.CFG, charger)
+        e.async_write_ha_state = mock.MagicMock()
+        with mock.patch.object(entities_module, "time") as clock:
+            clock.monotonic.side_effect = [0, 0, 1]
+            for _ in range(3):
+                _run(e.async_local_push(0))
+        assert e.async_write_ha_state.call_count == 3
+
+    def test_change_written_even_if_state_attr_was_set_before(self, charger):
+        """A platform that sets the state attribute before _write_state must not
+        make a real change look unchanged; compare with the last written state (#152)."""
+        e = self._counting_entity(charger)
+        with mock.patch.object(entities_module, "time") as clock:
+            clock.monotonic.side_effect = [0, 1]
+            _run(e.async_local_push(0))
+            setattr(e, e._state_attr, 1)
+            _run(e.async_local_push(1))
+        assert e.async_write_ha_state.call_count == 2
+
+    def test_missing_interval_falls_back_to_default(self, charger):
+        e = _entity(self.CFG, charger)
+        assert e._attr_write_interval == 60
