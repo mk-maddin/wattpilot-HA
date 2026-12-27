@@ -27,6 +27,9 @@ from .const import (
     DOMAIN,
     ENERGY_WRITE_INTERVAL,
     ENERGY_WRITE_INTERVAL_PROPS,
+    CONF_WIFI_WRITE_INTERVAL,
+    WIFI_WRITE_INTERVAL,
+    WIFI_WRITE_INTERVAL_PROPS,
 )
 
 _LOGGER: Final = logging.getLogger(__name__)
@@ -102,6 +105,8 @@ class ChargerSensor(ChargerPlatformEntity, SensorEntity):
            self._html_unescape = True
         if self._source == 'property' and self._identifier in ENERGY_WRITE_INTERVAL_PROPS:
             self._state_write_interval = self._get_write_interval(CONF_ENERGY_WRITE_INTERVAL, ENERGY_WRITE_INTERVAL)
+        elif self._source == 'property' and self._identifier in WIFI_WRITE_INTERVAL_PROPS:
+            self._state_write_interval = self._get_write_interval(CONF_WIFI_WRITE_INTERVAL, WIFI_WRITE_INTERVAL)
 
     @property
     def should_poll(self) -> bool:

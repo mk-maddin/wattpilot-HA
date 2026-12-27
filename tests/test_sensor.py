@@ -170,12 +170,12 @@ class TestSensorStateValidation:
 class TestEnergyWriteInterval:
 
     @staticmethod
-    def _push(monkeypatch, steps, prop="wh", interval=None):
+    def _push(monkeypatch, steps, prop="wh", interval=None, option="energy_write_interval"):
         """Push (time, value) steps; return the sensor, its written values and the scheduling mock."""
         hass = _make_hass()
         if interval is not None:
-            hass.data["wattpilot"]["test_entry_id"]["params"]["energy_write_interval"] = interval
-        s = ChargerSensor(hass, _make_entry(), {"id": prop, "source": "property", "name": "Sensor", "unit_of_measurement": "Wh"}, MockCharger(extra_props={"wh": 1, "eto": 1, "nrg": 1}))
+            hass.data["wattpilot"]["test_entry_id"]["params"][option] = interval
+        s = ChargerSensor(hass, _make_entry(), {"id": prop, "source": "property", "name": "Sensor", "unit_of_measurement": "Wh"}, MockCharger(extra_props={"wh": 1, "eto": 1, "nrg": 1, "rssi": 1}))
         assert not s._init_failed
         written = []
         s.async_write_ha_state = lambda: written.append(s._attr_native_value)
@@ -188,7 +188,7 @@ class TestEnergyWriteInterval:
             _run(s.async_local_push(value))
         return s, written, later
 
-    @pytest.mark.parametrize("prop", ["wh", "eto"])
+    @pytest.mark.parametrize("prop", ["wh", "eto", "rssi"])
     def test_changes_are_throttled_and_latest_value_is_written(self, monkeypatch, prop):
         s, written, later = self._push(monkeypatch, [(0, 10), (1, 11), (2, 12)], prop)
         assert written == [10]
@@ -215,6 +215,17 @@ class TestEnergyWriteInterval:
         _, written, later = self._push(monkeypatch, [(0, 10), (0, 11), (1, 12)], interval=0)
         assert written == [10, 11, 12]
         later.assert_not_called()
+
+    def test_wifi_and_energy_intervals_are_independent(self, monkeypatch):
+        steps = [(0, -60), (5, -61), (10, -62)]
+        _, written, _ = self._push(monkeypatch, steps, "rssi", 10, "wifi_write_interval")
+        assert written == [-60, -62]
+        _, written, _ = self._push(monkeypatch, steps, "rssi", 0, "wifi_write_interval")
+        assert written == [-60, -61, -62]
+        _, written, _ = self._push(monkeypatch, steps, "rssi", 0, "energy_write_interval")
+        assert written == [-60]
+        _, written, _ = self._push(monkeypatch, steps, "wh", 0, "wifi_write_interval")
+        assert written == [-60]
 
     def test_other_sensors_are_not_throttled(self, monkeypatch):
         _, written, later = self._push(monkeypatch, [(0, 10), (1, 11), (2, 12)], "nrg")
