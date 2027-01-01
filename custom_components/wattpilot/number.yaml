@@ -177,7 +177,7 @@ number:
     icon: "mdi:connection"
     native_min_value: 0
     native_max_value: 999999
-    device_class: energy
+    device_class: power
     unit_of_measurement: "W"
     enabled: false
     entity_category: config
