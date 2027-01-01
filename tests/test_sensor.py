@@ -164,6 +164,60 @@ class TestSensorStateValidation:
 
 
 # ---------------------------------------------------------------------------
+# Next Trip departure — seconds since midnight shown as HH:MM (#155)
+# ---------------------------------------------------------------------------
+
+class TestTimeOfDay:
+
+    FTT_CFG = {"id": "ftt", "source": "property", "name": "Next Trip Departure",
+               "time_of_day": True}
+
+    def _ftt(self, value=21600):
+        s = _sensor(self.FTT_CFG, MockCharger(extra_props={"ftt": value, "tds": 1}))
+        assert not s._init_failed
+        return s
+
+    @pytest.mark.parametrize("seconds,expected", [
+        (0, "00:00"),
+        (21600, "06:00"),
+        (25200, "07:00"),
+        (66300, "18:25"),
+        (66359, "18:25"),
+        (86399, "23:59"),
+    ])
+    async def test_seconds_since_midnight_become_hh_mm(self, seconds, expected):
+        assert await self._ftt()._async_update_validate_platform_state(seconds) == expected
+
+    @pytest.mark.parametrize("tds", [0, 1, 2])
+    async def test_daylight_saving_mode_does_not_shift_the_time(self, tds):
+        s = _sensor(self.FTT_CFG, MockCharger(extra_props={"ftt": 21600, "tds": tds}))
+        assert await s._async_update_validate_platform_state(21600) == "06:00"
+
+    @pytest.mark.parametrize("value", [-1, 86400, 90000, "abc", True, [1], None])
+    async def test_invalid_values_are_not_shown_as_a_time(self, value):
+        result = await self._ftt()._async_update_validate_platform_state(value)
+        assert result == STATE_UNKNOWN
+
+    async def test_none_becomes_unknown(self):
+        assert await self._ftt()._async_update_validate_platform_state(None) == STATE_UNKNOWN
+
+    async def test_sensor_without_time_of_day_keeps_the_number(self):
+        s = _sensor({"id": "car", "source": "property", "name": "CarState"})
+        if s._init_failed:
+            pytest.skip("car not available")
+        assert await s._async_update_validate_platform_state(21600) == 21600
+
+    def test_shipped_yaml_defines_the_sensor(self):
+        import yaml
+        import pathlib
+        path = pathlib.Path(__file__).parent.parent / "custom_components" / "wattpilot" / "sensor.yaml"
+        cfg = [c for c in yaml.safe_load(path.read_text(encoding="utf-8"))["sensor"] if c.get("id") == "ftt"]
+        assert len(cfg) == 1
+        assert cfg[0]["source"] == "property"
+        assert cfg[0]["time_of_day"] is True
+
+
+# ---------------------------------------------------------------------------
 # Recorder load — energy sensors are limited to one write per interval (#137)
 # ---------------------------------------------------------------------------
 

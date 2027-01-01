@@ -25,6 +25,7 @@ sensor:
 #    connection: <optional string "cloud / local" to setup entity only if charger connection type matches>
 #    default_state: <optional value to use as default state for "None"/"Null" charger properties - the default is STATE_UNKNOWN. Use with caution>
 #    html_unescape: <optional boolean to unescape HTML characters in state value>
+#    time_of_day: <optional boolean to show a state of seconds since midnight as "HH:MM", e.g. 21600 -> "06:00">
 
   - source: attribute
     id: AccessState
@@ -285,6 +286,13 @@ sensor:
     description: "Internal error state - values are: 'None', 'FiAc', 'FiDc', 'Phase', 'Overvolt', 'Overamp', 'Diode', 'PpInvalid', 'GndInvalid', 'ContactorStuck', 'ContactorMiss', 'FiUnknown', 'Unknown', 'Overtemp', 'NoComm', 'StatusLockStuckOpen', 'StatusLockStuckLocked', 'Reserved20', 'Reserved21', 'Reserved22', 'Reserved23', 'Reserved24'"
     icon: "mdi:alert-circle"
     entity_category: diagnostic
+
+  - source: property
+    id: ftt
+    name: "Next Trip Departure"
+    description: "Departure time of the Next Trip charging mode as HH:MM"
+    icon: "mdi:clock-outline"
+    time_of_day: True
 
   - source: property
     id: eto
