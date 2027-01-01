@@ -196,7 +196,7 @@ class TestTimeOfDay:
     @pytest.mark.parametrize("value", [-1, 86400, 90000, "abc", True, [1], None])
     async def test_invalid_values_are_not_shown_as_a_time(self, value):
         result = await self._ftt()._async_update_validate_platform_state(value)
-        assert result in (None, STATE_UNKNOWN)
+        assert result == STATE_UNKNOWN
 
     async def test_none_becomes_unknown(self):
         assert await self._ftt()._async_update_validate_platform_state(None) == STATE_UNKNOWN

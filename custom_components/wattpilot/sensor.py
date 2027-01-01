@@ -126,7 +126,7 @@ class ChargerSensor(ChargerPlatformEntity, SensorEntity):
             elif hasattr(self,'_time_of_day') and self._time_of_day:
                 if isinstance(state, bool) or not isinstance(state, (int, float)) or not 0 <= state < 86400:
                     _LOGGER.warning("%s - %s: _async_update_validate_platform_state failed: state %s is not a number of seconds within one day", self._charger_id, self._identifier, state)
-                    return None
+                    return STATE_UNKNOWN
                 state = "%02d:%02d" % (int(state) // 3600, int(state) % 3600 // 60)
             elif not hasattr(self,'_state_enum'):
                 pass
