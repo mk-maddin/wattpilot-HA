@@ -103,6 +103,8 @@ class ChargerSensor(ChargerPlatformEntity, SensorEntity):
            self._state_enum = dict(self._entity_cfg.get('enum', None))
         if not self._entity_cfg.get('html_unescape', None) is None:
            self._html_unescape = True
+        if not self._entity_cfg.get('time_of_day', None) is None:
+           self._time_of_day = True
         if self._source == 'property' and self._identifier in ENERGY_WRITE_INTERVAL_PROPS:
             self._state_write_interval = self._get_write_interval(CONF_ENERGY_WRITE_INTERVAL, ENERGY_WRITE_INTERVAL)
         elif self._source == 'property' and self._identifier in WIFI_WRITE_INTERVAL_PROPS:
@@ -121,6 +123,11 @@ class ChargerSensor(ChargerPlatformEntity, SensorEntity):
                 state = STATE_UNKNOWN
             elif hasattr(self,'_html_unescape') and self._html_unescape:
                 state = html.unescape(state)
+            elif hasattr(self,'_time_of_day') and self._time_of_day:
+                if isinstance(state, bool) or not isinstance(state, (int, float)) or not 0 <= state < 86400:
+                    _LOGGER.warning("%s - %s: _async_update_validate_platform_state failed: state %s is not a number of seconds within one day", self._charger_id, self._identifier, state)
+                    return None
+                state = "%02d:%02d" % (int(state) // 3600, int(state) % 3600 // 60)
             elif not hasattr(self,'_state_enum'):
                 pass
             elif state in list(self._state_enum.keys()):
